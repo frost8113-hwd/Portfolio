@@ -1,0 +1,1075 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chirag — Hardware Engineer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Space+Mono:ital,wght@0,400;0,700;1,400&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --surface: #111118;
+    --surface2: #16161f;
+    --border: rgba(255,255,255,0.07);
+    --border-bright: rgba(255,255,255,0.15);
+    --text: #e8e8f0;
+    --muted: #6b6b80;
+    --accent: #00e5b4;
+    --accent2: #7b61ff;
+    --accent3: #ff6b6b;
+    --glow: rgba(0, 229, 180, 0.15);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 16px;
+    line-height: 1.6;
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* Custom cursor */
+  .cursor {
+    width: 10px; height: 10px;
+    background: var(--accent);
+    border-radius: 50%;
+    position: fixed;
+    pointer-events: none;
+    z-index: 9999;
+    transform: translate(-50%, -50%);
+    transition: transform 0.1s ease, width 0.2s ease, height 0.2s ease, background 0.2s ease;
+    mix-blend-mode: difference;
+  }
+  .cursor-ring {
+    width: 36px; height: 36px;
+    border: 1.5px solid var(--accent);
+    border-radius: 50%;
+    position: fixed;
+    pointer-events: none;
+    z-index: 9998;
+    transform: translate(-50%, -50%);
+    transition: transform 0.15s ease, width 0.3s ease, height 0.3s ease, opacity 0.3s ease;
+    opacity: 0.5;
+  }
+  body:hover .cursor, body:hover .cursor-ring { opacity: 1; }
+
+  /* Noise overlay */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 1000;
+    opacity: 0.4;
+  }
+
+  /* ── NAV ── */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    padding: 20px 60px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border);
+    background: rgba(10,10,15,0.7);
+  }
+  .nav-logo {
+    font-family: 'Space Mono', monospace;
+    font-size: 13px;
+    color: var(--accent);
+    letter-spacing: 0.08em;
+    text-decoration: none;
+  }
+  .nav-logo span { color: var(--muted); }
+  .nav-links { display: flex; gap: 36px; list-style: none; }
+  .nav-links a {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    color: var(--muted);
+    text-decoration: none;
+    text-transform: uppercase;
+    transition: color 0.2s;
+  }
+  .nav-links a:hover { color: var(--accent); }
+
+  /* ── HERO ── */
+  #hero {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 120px 60px 80px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero-grid-bg {
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(var(--border) 1px, transparent 1px),
+      linear-gradient(90deg, var(--border) 1px, transparent 1px);
+    background-size: 60px 60px;
+    mask-image: radial-gradient(ellipse 80% 80% at 50% 50%, black 30%, transparent 100%);
+    opacity: 0.4;
+  }
+
+  .hero-orb {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(80px);
+    pointer-events: none;
+  }
+  .orb-1 {
+    width: 600px; height: 600px;
+    background: radial-gradient(circle, rgba(0,229,180,0.12) 0%, transparent 70%);
+    top: -100px; right: -100px;
+  }
+  .orb-2 {
+    width: 400px; height: 400px;
+    background: radial-gradient(circle, rgba(123,97,255,0.1) 0%, transparent 70%);
+    bottom: 0; left: 200px;
+  }
+
+  .hero-tag {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin-bottom: 24px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    opacity: 0;
+    animation: fadeUp 0.8s 0.2s ease forwards;
+  }
+  .hero-tag::before {
+    content: '';
+    width: 30px; height: 1px;
+    background: var(--accent);
+  }
+
+  h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(52px, 8vw, 100px);
+    font-weight: 800;
+    line-height: 0.95;
+    letter-spacing: -0.03em;
+    margin-bottom: 32px;
+    opacity: 0;
+    animation: fadeUp 0.8s 0.4s ease forwards;
+  }
+  h1 .name-accent { color: var(--accent); }
+  h1 .name-block {
+    display: block;
+    background: linear-gradient(135deg, var(--text) 0%, rgba(232,232,240,0.4) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .hero-desc {
+    max-width: 560px;
+    font-size: 17px;
+    font-weight: 300;
+    color: var(--muted);
+    line-height: 1.8;
+    margin-bottom: 48px;
+    opacity: 0;
+    animation: fadeUp 0.8s 0.6s ease forwards;
+  }
+  .hero-desc strong { color: var(--text); font-weight: 500; }
+
+  .hero-cta {
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+    opacity: 0;
+    animation: fadeUp 0.8s 0.8s ease forwards;
+  }
+  .btn-primary {
+    padding: 14px 32px;
+    background: var(--accent);
+    color: var(--bg);
+    font-family: 'Space Mono', monospace;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    text-decoration: none;
+    border: none;
+    cursor: none;
+    transition: transform 0.2s, box-shadow 0.2s;
+    position: relative;
+    overflow: hidden;
+  }
+  .btn-primary::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: white;
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 30px rgba(0,229,180,0.3); }
+  .btn-primary:hover::after { opacity: 0.1; }
+
+  .btn-outline {
+    padding: 14px 32px;
+    background: transparent;
+    color: var(--text);
+    font-family: 'Space Mono', monospace;
+    font-size: 12px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    text-decoration: none;
+    border: 1px solid var(--border-bright);
+    cursor: none;
+    transition: border-color 0.2s, color 0.2s, transform 0.2s;
+  }
+  .btn-outline:hover { border-color: var(--accent); color: var(--accent); transform: translateY(-2px); }
+
+  .hero-stats {
+    position: absolute;
+    right: 60px;
+    bottom: 80px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    opacity: 0;
+    animation: fadeLeft 0.8s 1s ease forwards;
+  }
+  .stat-item { text-align: right; }
+  .stat-num {
+    font-family: 'Syne', sans-serif;
+    font-size: 36px;
+    font-weight: 800;
+    color: var(--text);
+    line-height: 1;
+  }
+  .stat-num span { color: var(--accent); }
+  .stat-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.15em;
+    color: var(--muted);
+    text-transform: uppercase;
+  }
+
+  .scroll-hint {
+    position: absolute;
+    bottom: 40px;
+    left: 60px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    color: var(--muted);
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    opacity: 0;
+    animation: fadeUp 0.8s 1.2s ease forwards;
+  }
+  .scroll-line {
+    width: 40px; height: 1px;
+    background: var(--muted);
+    position: relative;
+    overflow: hidden;
+  }
+  .scroll-line::after {
+    content: '';
+    position: absolute;
+    left: -100%; top: 0;
+    width: 100%; height: 100%;
+    background: var(--accent);
+    animation: scanLine 2s infinite ease-in-out;
+  }
+
+  /* ── SECTIONS ── */
+  section { padding: 120px 60px; position: relative; }
+
+  .section-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .section-label::before {
+    content: attr(data-num);
+    color: var(--muted);
+  }
+
+  h2 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(36px, 5vw, 56px);
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1.05;
+    margin-bottom: 60px;
+  }
+
+  /* ── ABOUT ── */
+  #about { background: var(--surface); }
+
+  .about-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 80px;
+    align-items: start;
+  }
+
+  .about-text p {
+    color: var(--muted);
+    font-size: 16px;
+    font-weight: 300;
+    line-height: 1.9;
+    margin-bottom: 20px;
+  }
+  .about-text p strong { color: var(--text); font-weight: 500; }
+
+  .about-sidebar { display: flex; flex-direction: column; gap: 32px; }
+
+  .info-block {
+    padding: 24px;
+    border: 1px solid var(--border);
+    background: var(--surface2);
+    position: relative;
+    overflow: hidden;
+    transition: border-color 0.3s;
+  }
+  .info-block::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0;
+    width: 3px; height: 100%;
+    background: var(--accent);
+  }
+  .info-block:hover { border-color: var(--border-bright); }
+  .info-block-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.15em;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .info-block-value {
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--text);
+  }
+  .info-block-sub {
+    font-size: 13px;
+    color: var(--muted);
+    margin-top: 3px;
+  }
+
+  /* ── SKILLS ── */
+  #skills { background: var(--bg); }
+
+  .skills-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2px;
+    background: var(--border);
+  }
+  .skill-card {
+    background: var(--bg);
+    padding: 36px 32px;
+    transition: background 0.3s;
+    position: relative;
+    overflow: hidden;
+  }
+  .skill-card::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, var(--glow), transparent);
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+  .skill-card:hover { background: var(--surface); }
+  .skill-card:hover::after { opacity: 1; }
+
+  .skill-icon {
+    font-size: 28px;
+    margin-bottom: 16px;
+    display: block;
+    filter: grayscale(0.3);
+  }
+  .skill-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+    margin-bottom: 12px;
+    color: var(--text);
+  }
+  .skill-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .tag {
+    padding: 4px 10px;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid var(--border);
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.05em;
+    color: var(--muted);
+    transition: border-color 0.2s, color 0.2s;
+  }
+  .tag:hover { border-color: var(--accent); color: var(--accent); }
+
+  /* ── PROJECTS ── */
+  #projects { background: var(--surface); }
+
+  .projects-list { display: flex; flex-direction: column; gap: 2px; }
+
+  .project-item {
+    display: grid;
+    grid-template-columns: 80px 1fr auto;
+    align-items: center;
+    gap: 40px;
+    padding: 36px 40px;
+    background: var(--bg);
+    border: 1px solid transparent;
+    transition: border-color 0.3s, background 0.3s, transform 0.3s;
+    cursor: none;
+    position: relative;
+    overflow: hidden;
+  }
+  .project-item::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 0;
+    background: var(--accent);
+    transition: width 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .project-item:hover {
+    border-color: var(--border-bright);
+    background: var(--surface2);
+    transform: translateX(4px);
+  }
+  .project-item:hover::before { width: 3px; }
+
+  .project-num {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 0.1em;
+  }
+
+  .project-content {}
+  .project-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 22px;
+    font-weight: 700;
+    margin-bottom: 6px;
+    transition: color 0.2s;
+  }
+  .project-item:hover .project-title { color: var(--accent); }
+  .project-desc {
+    font-size: 14px;
+    color: var(--muted);
+    font-weight: 300;
+    line-height: 1.6;
+    max-width: 600px;
+  }
+  .project-meta {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 10px;
+  }
+  .project-tech {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    color: var(--muted);
+    letter-spacing: 0.1em;
+    text-align: right;
+  }
+  .project-badge {
+    padding: 4px 12px;
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .badge-mems { background: rgba(0,229,180,0.1); color: var(--accent); border: 1px solid rgba(0,229,180,0.3); }
+  .badge-rf { background: rgba(123,97,255,0.1); color: var(--accent2); border: 1px solid rgba(123,97,255,0.3); }
+  .badge-embedded { background: rgba(255,107,107,0.1); color: var(--accent3); border: 1px solid rgba(255,107,107,0.3); }
+  .badge-analog { background: rgba(255,200,80,0.1); color: #ffc850; border: 1px solid rgba(255,200,80,0.3); }
+
+  /* ── EXPERIENCE / EDUCATION ── */
+  #experience { background: var(--bg); }
+
+  .timeline {
+    position: relative;
+    padding-left: 48px;
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+  .timeline::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 8px; bottom: 8px;
+    width: 1px;
+    background: var(--border);
+  }
+  .tl-item {
+    position: relative;
+    padding-bottom: 48px;
+  }
+  .tl-item::before {
+    content: '';
+    position: absolute;
+    left: -52px; top: 8px;
+    width: 9px; height: 9px;
+    border-radius: 50%;
+    background: var(--surface);
+    border: 2px solid var(--muted);
+    transition: border-color 0.3s, background 0.3s;
+  }
+  .tl-item:hover::before { border-color: var(--accent); background: var(--accent); }
+  .tl-period {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .tl-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 20px;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+  .tl-org {
+    font-size: 14px;
+    color: var(--accent);
+    margin-bottom: 12px;
+  }
+  .tl-desc {
+    font-size: 14px;
+    color: var(--muted);
+    font-weight: 300;
+    line-height: 1.8;
+    max-width: 600px;
+  }
+
+  /* ── CONTACT ── */
+  #contact {
+    background: var(--surface);
+    text-align: center;
+  }
+  .contact-inner {
+    max-width: 640px;
+    margin: 0 auto;
+  }
+  .contact-email {
+    display: inline-block;
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(28px, 4vw, 48px);
+    font-weight: 800;
+    color: var(--text);
+    text-decoration: none;
+    letter-spacing: -0.02em;
+    border-bottom: 2px solid var(--accent);
+    padding-bottom: 4px;
+    transition: color 0.2s;
+    margin: 32px 0 48px;
+    display: block;
+  }
+  .contact-email:hover { color: var(--accent); }
+
+  .social-links {
+    display: flex;
+    gap: 16px;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+  .social-link {
+    padding: 12px 24px;
+    border: 1px solid var(--border);
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    text-decoration: none;
+    transition: border-color 0.2s, color 0.2s, transform 0.2s;
+  }
+  .social-link:hover { border-color: var(--accent); color: var(--accent); transform: translateY(-2px); }
+
+  /* ── FOOTER ── */
+  footer {
+    padding: 32px 60px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  footer span {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 0.1em;
+  }
+
+  /* ── ANIMATIONS ── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes fadeLeft {
+    from { opacity: 0; transform: translateX(24px); }
+    to   { opacity: 1; transform: translateX(0); }
+  }
+  @keyframes scanLine {
+    0%   { left: -100%; }
+    100% { left: 200%; }
+  }
+
+  /* Intersection observer animations */
+  .reveal {
+    opacity: 0;
+    transform: translateY(30px);
+    transition: opacity 0.7s ease, transform 0.7s ease;
+  }
+  .reveal.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  .reveal-delay-1 { transition-delay: 0.1s; }
+  .reveal-delay-2 { transition-delay: 0.2s; }
+  .reveal-delay-3 { transition-delay: 0.3s; }
+  .reveal-delay-4 { transition-delay: 0.4s; }
+
+  @media (max-width: 900px) {
+    nav { padding: 20px 24px; }
+    .nav-links { display: none; }
+    section { padding: 80px 24px; }
+    #hero { padding: 120px 24px 80px; }
+    .about-grid { grid-template-columns: 1fr; gap: 40px; }
+    .skills-grid { grid-template-columns: 1fr 1fr; }
+    .project-item { grid-template-columns: 1fr; gap: 16px; }
+    .project-num { display: none; }
+    .project-meta { align-items: flex-start; }
+    .hero-stats { display: none; }
+    footer { flex-direction: column; gap: 12px; text-align: center; }
+  }
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- NAV -->
+<nav>
+  <a class="nav-logo" href="#hero">chirag<span>.exe</span></a>
+  <ul class="nav-links">
+    <li><a href="#about">About</a></li>
+    <li><a href="#skills">Skills</a></li>
+    <li><a href="#projects">Projects</a></li>
+    <li><a href="#experience">Education</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-grid-bg"></div>
+  <div class="hero-orb orb-1"></div>
+  <div class="hero-orb orb-2"></div>
+
+  <p class="hero-tag">Hardware &amp; Microsystems Engineer</p>
+  <h1>
+    <span class="name-block">Chirag</span>
+    <span class="name-block">B<span class="name-accent">.</span></span>
+  </h1>
+  <p class="hero-desc">
+    MS student at <strong>Northeastern University</strong> specializing in
+    <strong>Microsystems, Materials &amp; Devices</strong>. I design MEMS structures,
+    simulate RF/analog circuits, and build embedded systems that bridge the physical
+    and digital world.
+  </p>
+  <div class="hero-cta">
+    <a href="#projects" class="btn-primary">View Projects</a>
+    <a href="#contact" class="btn-outline">Get In Touch</a>
+  </div>
+
+  <div class="hero-stats">
+    <div class="stat-item">
+      <div class="stat-num">3<span>+</span></div>
+      <div class="stat-label">Years EDA Experience</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-num">2.4–3<span> GHz</span></div>
+      <div class="stat-label">RF Tuning Range</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-num">120<span> dB</span></div>
+      <div class="stat-label">Op-Amp DC Gain</div>
+    </div>
+  </div>
+
+  <div class="scroll-hint">
+    <span class="scroll-line"></span>
+    Scroll to explore
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section id="about">
+  <p class="section-label reveal" data-num="01 —">About Me</p>
+  <h2 class="reveal reveal-delay-1">Precision at the<br>micro scale.</h2>
+
+  <div class="about-grid">
+    <div class="about-text">
+      <p class="reveal reveal-delay-2">
+        I'm a hardware engineer with a deep passion for the intersection of
+        <strong>physics and silicon</strong>. From designing MEMS variable capacitors
+        for RF antenna tuning to building non-invasive health sensors with ESP32,
+        I love turning fundamental principles into working devices.
+      </p>
+      <p class="reveal reveal-delay-3">
+        My toolkit spans from <strong>Cadence Virtuoso</strong> and COMSOL Multiphysics
+        for simulation to hands-on embedded development with SPI/I²C protocols.
+        I believe the best hardware engineers think across abstraction levels — from
+        crystal lattice to system architecture.
+      </p>
+      <p class="reveal reveal-delay-4">
+        Currently pursuing my MS at Northeastern and actively seeking
+        <strong>hardware engineering internships / co-op positions</strong> across
+        the United States. Let's build something that matters.
+      </p>
+    </div>
+
+    <div class="about-sidebar">
+      <div class="info-block reveal reveal-delay-1">
+        <div class="info-block-label">Current Education</div>
+        <div class="info-block-value">Northeastern University</div>
+        <div class="info-block-sub">MS · Electrical &amp; Computer Engineering</div>
+        <div class="info-block-sub" style="color: var(--accent); margin-top:6px; font-size:12px; font-family:'Space Mono',monospace;">Concentration: Microsystems, Materials &amp; Devices</div>
+      </div>
+      <div class="info-block reveal reveal-delay-2">
+        <div class="info-block-label">Previous Degree</div>
+        <div class="info-block-value">Ramaiah University of Applied Sciences</div>
+        <div class="info-block-sub">BTech · Electronics &amp; Communication Engineering</div>
+      </div>
+      <div class="info-block reveal reveal-delay-3">
+        <div class="info-block-label">Looking For</div>
+        <div class="info-block-value">Hardware Engineering Internship / Co-op</div>
+        <div class="info-block-sub">United States · Open to relocation</div>
+      </div>
+      <div class="info-block reveal reveal-delay-4">
+        <div class="info-block-label">Based In</div>
+        <div class="info-block-value">Boston, MA</div>
+        <div class="info-block-sub">Open to remote &amp; on-site roles</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SKILLS -->
+<section id="skills">
+  <p class="section-label reveal" data-num="02 —">Skills &amp; Tools</p>
+  <h2 class="reveal reveal-delay-1">What I work with.</h2>
+
+  <div class="skills-grid">
+    <div class="skill-card reveal">
+      <span class="skill-icon">⬡</span>
+      <div class="skill-title">MEMS Design</div>
+      <div class="skill-tags">
+        <span class="tag">COMSOL Multiphysics</span>
+        <span class="tag">Electromechanical FEA</span>
+        <span class="tag">C-V Analysis</span>
+        <span class="tag">Eigenfrequency</span>
+        <span class="tag">Process Design</span>
+      </div>
+    </div>
+    <div class="skill-card reveal reveal-delay-1">
+      <span class="skill-icon">〜</span>
+      <div class="skill-title">RF &amp; Analog Circuits</div>
+      <div class="skill-tags">
+        <span class="tag">Cadence Virtuoso</span>
+        <span class="tag">Impedance Matching</span>
+        <span class="tag">S-Parameters</span>
+        <span class="tag">Op-Amp Design</span>
+        <span class="tag">Antenna Tuning</span>
+      </div>
+    </div>
+    <div class="skill-card reveal reveal-delay-2">
+      <span class="skill-icon">▸</span>
+      <div class="skill-title">Embedded Systems</div>
+      <div class="skill-tags">
+        <span class="tag">ESP32</span>
+        <span class="tag">SPI / I²C</span>
+        <span class="tag">C / C++</span>
+        <span class="tag">Sensor Integration</span>
+        <span class="tag">Firmware</span>
+      </div>
+    </div>
+    <div class="skill-card reveal reveal-delay-1">
+      <span class="skill-icon">∿</span>
+      <div class="skill-title">Simulation &amp; Modeling</div>
+      <div class="skill-tags">
+        <span class="tag">MATLAB</span>
+        <span class="tag">PSpice</span>
+        <span class="tag">SPICE</span>
+        <span class="tag">Q-Factor Analysis</span>
+        <span class="tag">ode45</span>
+      </div>
+    </div>
+    <div class="skill-card reveal reveal-delay-2">
+      <span class="skill-icon">◈</span>
+      <div class="skill-title">IC &amp; Circuit Design</div>
+      <div class="skill-tags">
+        <span class="tag">Current Mirrors</span>
+        <span class="tag">Differential Pairs</span>
+        <span class="tag">BJT / MOSFET</span>
+        <span class="tag">Miller Compensation</span>
+        <span class="tag">Cascode</span>
+      </div>
+    </div>
+    <div class="skill-card reveal reveal-delay-3">
+      <span class="skill-icon">⌘</span>
+      <div class="skill-title">Tools &amp; Languages</div>
+      <div class="skill-tags">
+        <span class="tag">MATLAB</span>
+        <span class="tag">Python</span>
+        <span class="tag">LaTeX</span>
+        <span class="tag">Linux (EDA)</span>
+        <span class="tag">Git</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PROJECTS -->
+<section id="projects">
+  <p class="section-label reveal" data-num="03 —">Projects</p>
+  <h2 class="reveal reveal-delay-1">Things I've built.</h2>
+
+  <div class="projects-list">
+    <div class="project-item reveal">
+      <div class="project-num">01</div>
+      <div class="project-content">
+        <div class="project-title">MEMS Variable Capacitor for RF Antenna Tuning</div>
+        <div class="project-desc">
+          Electrostatically actuated parallel-plate MEMS capacitor targeting the 2.4–3 GHz band.
+          Full COMSOL simulation: electromechanical coupling, C-V curves, eigenfrequency modes,
+          and a 15-step surface microfabrication process flow.
+        </div>
+      </div>
+      <div class="project-meta">
+        <span class="project-badge badge-mems">MEMS</span>
+        <div class="project-tech">COMSOL · MATLAB · Cadence</div>
+      </div>
+    </div>
+
+    <div class="project-item reveal reveal-delay-1">
+      <div class="project-num">02</div>
+      <div class="project-content">
+        <div class="project-title">Non-Invasive Glucometer</div>
+        <div class="project-desc">
+          ESP32-based wearable prototype for non-invasive blood glucose estimation using
+          near-infrared optical sensing. Custom firmware with SPI/I²C sensor stack and
+          real-time signal processing pipeline.
+        </div>
+      </div>
+      <div class="project-meta">
+        <span class="project-badge badge-embedded">Embedded</span>
+        <div class="project-tech">ESP32 · C++ · SPI/I²C</div>
+      </div>
+    </div>
+
+    <div class="project-item reveal reveal-delay-2">
+      <div class="project-num">03</div>
+      <div class="project-content">
+        <div class="project-title">High-Gain CMOS Op-Amp Design</div>
+        <div class="project-desc">
+          Two-stage Miller-compensated op-amp achieving 120 dB DC gain in Cadence Virtuoso.
+          Detailed stability analysis (phase margin), CMRR characterization, and systematic
+          transistor-level sizing using cascode current mirrors.
+        </div>
+      </div>
+      <div class="project-meta">
+        <span class="project-badge badge-analog">Analog</span>
+        <div class="project-tech">Cadence Virtuoso · Spectre</div>
+      </div>
+    </div>
+
+    <div class="project-item reveal reveal-delay-3">
+      <div class="project-num">04</div>
+      <div class="project-content">
+        <div class="project-title">Broadband MOSFET Series-Feedback Amplifier</div>
+        <div class="project-desc">
+          Designed a 60 MHz bandwidth amplifier with −10 V/V gain target. Analyzed gain-bandwidth
+          tradeoffs, series-shunt feedback topology, and LM741 op-amp PSpice simulation
+          for verification.
+        </div>
+      </div>
+      <div class="project-meta">
+        <span class="project-badge badge-rf">RF</span>
+        <div class="project-tech">PSpice · MATLAB</div>
+      </div>
+    </div>
+
+    <div class="project-item reveal reveal-delay-4">
+      <div class="project-num">05</div>
+      <div class="project-content">
+        <div class="project-title">Impedance Matching Network Analyzer</div>
+        <div class="project-desc">
+          MATLAB tool for analyzing LC, Pi, and T matching topologies across five antenna
+          load conditions. Automated S-parameter computation and Q-factor reporting across
+          the 2.4–3 GHz tuning range.
+        </div>
+      </div>
+      <div class="project-meta">
+        <span class="project-badge badge-rf">RF</span>
+        <div class="project-tech">MATLAB · Smith Chart</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- EXPERIENCE / EDUCATION -->
+<section id="experience">
+  <p class="section-label reveal" data-num="04 —">Education &amp; Background</p>
+  <h2 class="reveal reveal-delay-1">The journey so far.</h2>
+
+  <div class="timeline">
+    <div class="tl-item reveal">
+      <div class="tl-period">2024 — Present</div>
+      <div class="tl-title">MS · Electrical &amp; Computer Engineering</div>
+      <div class="tl-org">Northeastern University, Boston MA</div>
+      <div class="tl-desc">
+        Concentration in Microsystems, Materials &amp; Devices. Coursework spans MEMS transducer
+        design (EECE 7244), advanced analog IC design, RF circuits, and embedded systems.
+        Active portfolio of simulation projects in COMSOL, Cadence Virtuoso, and MATLAB.
+      </div>
+    </div>
+
+    <div class="tl-item reveal reveal-delay-1">
+      <div class="tl-period">2019 — 2023</div>
+      <div class="tl-title">BTech · Electronics &amp; Communication Engineering</div>
+      <div class="tl-org">Ramaiah University of Applied Sciences, Bangalore</div>
+      <div class="tl-desc">
+        Foundational coursework in analog electronics, digital systems, communication theory,
+        and signal processing. Built early embedded projects and developed a strong mathematical
+        foundation in circuit analysis and electromagnetics.
+      </div>
+    </div>
+
+    <div class="tl-item reveal reveal-delay-2">
+      <div class="tl-period">Ongoing</div>
+      <div class="tl-title">Open to Hardware Engineering Co-op / Internship</div>
+      <div class="tl-org">Available · United States</div>
+      <div class="tl-desc">
+        Seeking roles in MEMS design, RF/analog IC design, embedded hardware, or semiconductor
+        process engineering. Comfortable working across simulation, schematic design, and
+        hands-on prototyping.
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact">
+  <div class="contact-inner">
+    <p class="section-label reveal" data-num="05 —" style="justify-content:center;">Contact</p>
+    <h2 class="reveal reveal-delay-1" style="margin-bottom:0;">Let's work<br>together.</h2>
+    <a href="mailto:chirag@example.com" class="contact-email reveal reveal-delay-2">chirag@example.com</a>
+    <div class="social-links reveal reveal-delay-3">
+      <a href="#" class="social-link">LinkedIn</a>
+      <a href="#" class="social-link">GitHub</a>
+      <a href="#" class="social-link">Resume</a>
+      <a href="#" class="social-link">Google Scholar</a>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <span>© 2025 Chirag B.</span>
+  <span>MS ECE · Northeastern University</span>
+  <span>Designed &amp; built from scratch</span>
+</footer>
+
+<script>
+  // Custom cursor
+  const cursor = document.getElementById('cursor');
+  const ring   = document.getElementById('cursorRing');
+  let mx = 0, my = 0, rx = 0, ry = 0;
+
+  document.addEventListener('mousemove', e => {
+    mx = e.clientX; my = e.clientY;
+    cursor.style.left = mx + 'px';
+    cursor.style.top  = my + 'px';
+  });
+
+  function animateRing() {
+    rx += (mx - rx) * 0.12;
+    ry += (my - ry) * 0.12;
+    ring.style.left = rx + 'px';
+    ring.style.top  = ry + 'px';
+    requestAnimationFrame(animateRing);
+  }
+  animateRing();
+
+  document.querySelectorAll('a, button, .project-item, .skill-card').forEach(el => {
+    el.addEventListener('mouseenter', () => {
+      cursor.style.width  = '16px';
+      cursor.style.height = '16px';
+      ring.style.width  = '56px';
+      ring.style.height = '56px';
+      ring.style.opacity = '0.8';
+    });
+    el.addEventListener('mouseleave', () => {
+      cursor.style.width  = '10px';
+      cursor.style.height = '10px';
+      ring.style.width  = '36px';
+      ring.style.height = '36px';
+      ring.style.opacity = '0.5';
+    });
+  });
+
+  // Intersection observer for scroll reveals
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.classList.add('visible');
+      }
+    });
+  }, { threshold: 0.1, rootMargin: '0px 0px -40px 0px' });
+
+  document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+</script>
+</body>
+</html>
